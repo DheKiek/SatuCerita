@@ -1,5 +1,3 @@
-11.28 04.50
-app.py
 import streamlit as st
 from PIL import Image
 import edge_tts
