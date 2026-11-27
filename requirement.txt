@@ -1,0 +1,6 @@
+streamlit
+edge-tts
+nest-asyncio
+moviepy
+Pillow
+
