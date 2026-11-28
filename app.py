@@ -11,32 +11,34 @@ st.divider()
 cerita = st.text_area("Tulis Ceritamu:", height=180,
     value="Di sebuah desa kecil, hiduplah seorang pemuda bernama Bima...")
 
+async def buat_suara(teks):
+    voice = "id-ID-ArdiNeural"
+    communicate = edge_tts.Communicate(teks, voice)
+    audio_data = b""
+    async for chunk in communicate.stream():
+        if chunk["type"] == "audio":
+            audio_data += chunk["data"]
+    return audio_data
+
 if st.button("🎙️ Buat Hasil", type="primary") and cerita.strip():
     try:
         with st.spinner("Sedang memproses..."):
             
-            # 1. Buat gambar latar di memori (tanpa simpan ke file)
+            # Buat gambar latar
             lebar, tinggi = 1080, 1920
             gambar = Image.new('RGB', (lebar, tinggi), color='#16213e')
             draw = ImageDraw.Draw(gambar)
             draw.text((400, 900), "Satu Cerita", fill="white")
             
-            # Simpan gambar ke memori
             img_buf = io.BytesIO()
             gambar.save(img_buf, format='JPEG')
             img_buf.seek(0)
             
             st.image(img_buf, caption="Latar Cerita")
             
-            # 2. Buat suara
-            voice = "id-ID-ArdiNeural"
-            communicate = edge_tts.Communicate(cerita, voice)
-            audio_data = b""
-            async for chunk in communicate.stream():
-                if chunk["type"] == "audio":
-                    audio_data += chunk["data"]
+            # Buat suara
+            audio_data = asyncio.run(buat_suara(cerita))
             
-            # Tampilkan dan unduh
             st.audio(audio_data, format="audio/mp3")
             st.success("✅ Selesai!")
             
