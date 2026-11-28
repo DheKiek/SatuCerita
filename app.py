@@ -12,15 +12,13 @@ cerita = st.text_area("Tulis Ceritamu:", height=150,
     value="Di sebuah desa kecil, hiduplah seorang pemuda bernama Bima...")
 
 st.subheader("🖼️ Tambahkan Gambar")
-st.info("💡 Cari gambar gratis di: **pexels.com** atau **pixabay.com**")
-gambar_upload = st.file_uploader("Unggah gambar yang sesuai dengan cerita", 
-    type=["jpg", "jpeg", "png"])
+st.info("💡 Cari gambar gratis di: **pexels.com** • **pixabay.com** • **unsplash.com**")
+gambar_upload = st.file_uploader("Unggah gambar", type=["jpg", "jpeg", "png"])
 
-# Kredit foto
-st.subheader("📸 Informasi Foto")
-sumber_foto = st.text_input("Sumber foto (contoh: Pexels)", value="Pexels")
-fotografer = st.text_input("Nama fotografer (jika ada)")
-link_sumber = st.text_input("Link ke foto/sumber (opsi)")
+st.subheader("📸 Kredit Foto")
+fotografer = st.text_input("Nama fotografer")
+sumber = st.text_input("Sumber gambar", value="Pexels")
+link_sumber = st.text_input("Link ke halaman foto (opsional)")
 
 async def buat_suara(teks):
     voice = "id-ID-ArdiNeural"
@@ -38,7 +36,6 @@ if st.button("🎙️ Buat Hasil", type="primary") and cerita.strip():
             # Tampilkan gambar
             if gambar_upload is not None:
                 gambar = Image.open(gambar_upload)
-                st.success("✅ Gambar dimuat!")
             else:
                 lebar, tinggi = 1080, 1920
                 gambar = Image.new('RGB', (lebar, tinggi), color='#16213e')
@@ -50,17 +47,22 @@ if st.button("🎙️ Buat Hasil", type="primary") and cerita.strip():
             img_buf.seek(0)
             st.image(img_buf, caption="🖼️ Gambar Cerita", use_container_width=True)
             
-            # Tampilkan kredit
-            if fotografer or sumber_foto:
-                st.markdown("---")
-                st.markdown("📸 **Kredit Foto:**")
-                if fotografer and link_sumber:
-                    st.markdown(f"Foto oleh **[{fotografer}]({link_sumber})** di **{sumber_foto}**")
-                elif fotografer:
-                    st.markdown(f"Foto oleh **{fotografer}** — {sumber_foto}")
-                else:
-                    st.markdown(f"Sumber: **{sumber_foto}**")
-                st.caption("Foto disediakan bebas hak cipta untuk penggunaan")
+            # 📸 TAMPILAN KREDIT YANG JELAS
+            st.markdown("---")
+            st.info("📸 **Informasi Hak Cipta:**")
+            
+            if fotografer and sumber and link_sumber:
+                st.markdown(f"📷 Foto oleh **[{fotografer}]({link_sumber})**")
+                st.markdown(f"🌐 Sumber: **[{sumber}]({link_sumber})**")
+                st.caption("📝 Lisensi: Bebas digunakan untuk keperluan pribadi dan komersial tanpa perlu izin.")
+            elif fotografer and sumber:
+                st.markdown(f"📷 Foto oleh **{fotografer}** — **{sumber}**")
+                st.caption("📝 Lisensi: Bebas digunakan untuk keperluan pribadi dan komersial.")
+            elif sumber:
+                st.markdown(f"🌐 Sumber: **{sumber}**")
+                st.caption("📝 Lisensi: Bebas digunakan untuk keperluan pribadi dan komersial.")
+            else:
+                st.markdown("📝 Gambar bebas hak cipta — untuk ilustrasi cerita saja")
             
             # Buat suara
             audio_data = asyncio.run(buat_suara(cerita))
@@ -72,11 +74,11 @@ if st.button("🎙️ Buat Hasil", type="primary") and cerita.strip():
             st.download_button("🎙️ Unduh Suara", io.BytesIO(audio_data), 
                 file_name="suara_cerita.mp3", mime="audio/mpeg")
             
-            st.info("💡 Gabungkan di CapCut/InShot di HP kamu!")
+            st.info("💡 Gabungkan gambar + suara di CapCut/InShot di HP kamu!")
     
     except Exception as e:
         st.error(f"⚠️ Error: {str(e)}")
 
 st.divider()
-st.caption("📸 Cari gambar gratis di: pexels.com • pixabay.com • unsplash.com")
+st.caption("📸 Foto dari Pexels, Pixabay, atau Unsplash — bebas digunakan sesuai ketentuan masing-masing")
                 
