@@ -1,5 +1,5 @@
 import streamlit as st
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 import edge_tts
 import asyncio
 import io
@@ -8,7 +8,13 @@ st.set_page_config(page_title="📖 Satu Cerita", page_icon="🎬")
 st.title("📖 Satu Cerita")
 st.divider()
 
-cerita = st.text_area("Tulis Ceritamu:", height=180,
+# ✍️ Kolom Judul
+st.subheader("📝 Judul Cerita")
+judul = st.text_input("Masukkan judul cerita", value="Cerita Saya")
+
+# 📜 Kolom Naskah
+st.subheader("📜 Isi Cerita")
+cerita = st.text_area("Tulis naskah ceritamu di sini:", height=180,
     value="Di sebuah desa kecil, hiduplah seorang pemuda bernama Bima...")
 
 # 🎙️ Pilihan Suara
@@ -17,7 +23,6 @@ pilihan_suara = st.selectbox("Pilih jenis suara",
     ["🧑 Ardi — Suara Pria", 
      "👩 Gadis — Suara Wanita"])
 
-# Tetapkan suara yang dipilih
 if "Ardi" in pilihan_suara:
     voice = "id-ID-ArdiNeural"
 else:
@@ -35,20 +40,48 @@ if st.button("🎙️ Buat Hasil", type="primary") and cerita.strip():
     try:
         with st.spinner("Sedang memproses..."):
             
-            # Tampilkan suara yang dipilih
             st.info(f"🎙️ Menggunakan: **{pilihan_suara}**")
             
-            # Buat gambar latar
+            # 🖼️ Buat gambar dengan JUDUL BESAR
             lebar, tinggi = 1080, 1920
             gambar = Image.new('RGB', (lebar, tinggi), color='#16213e')
             draw = ImageDraw.Draw(gambar)
-            draw.text((400, 900), "Satu Cerita", fill="white")
+            
+            # Garis dekorasi atas
+            draw.line([(150, 400), (lebar-150, 400)], fill='#4ecdc4', width=6)
+            
+            # 📝 Tulis JUDUL dengan huruf besar
+            try:
+                # Coba pakai font sistem
+                font_judul = ImageFont.truetype("DejaVuSans-Bold.ttf", 90)
+                font_sub = ImageFont.truetype("DejaVuSans.ttf", 40)
+            except:
+                # Kalau tidak ada font, pakai font default
+                font_judul = ImageFont.load_default()
+                font_sub = ImageFont.load_default()
+            
+            # Hitung posisi agar judul di tengah
+            bbox = draw.textbbox((0, 0), judul, font=font_judul)
+            teks_lebar = bbox[2] - bbox[0]
+            x_posisi = (lebar - teks_lebar) // 2
+            
+            # Tulis judul
+            draw.text((x_posisi, 600), judul, fill="white", font=font_judul)
+            
+            # Garis dekorasi bawah
+            draw.line([(150, 780), (lebar-150, 780)], fill='#4ecdc4', width=6)
+            
+            # Tulis "Satu Cerita" di bawah
+            bbox_sub = draw.textbbox((0, 0), "Satu Cerita", font=font_sub)
+            lebar_sub = bbox_sub[2] - bbox_sub[0]
+            x_sub = (lebar - lebar_sub) // 2
+            draw.text((x_sub, 850), "Satu Cerita", fill="#cccccc", font=font_sub)
             
             img_buf = io.BytesIO()
             gambar.save(img_buf, format='JPEG')
             img_buf.seek(0)
             
-            st.image(img_buf, caption="Latar Cerita")
+            st.image(img_buf, caption=f"📖 {judul}", use_container_width=True)
             
             # Buat suara
             audio_data = asyncio.run(buat_suara(cerita, voice))
@@ -56,16 +89,19 @@ if st.button("🎙️ Buat Hasil", type="primary") and cerita.strip():
             st.audio(audio_data, format="audio/mp3")
             st.success("✅ Selesai!")
             
-            st.download_button("🖼️ Unduh Gambar Latar", img_buf, 
-                file_name="latar_cerita.jpg", mime="image/jpeg")
-            st.download_button("🎙️ Unduh Suara MP3", io.BytesIO(audio_data), 
-                file_name="suara_cerita.mp3", mime="audio/mpeg")
+            nama_file_gambar = f"{judul.replace(' ', '_')}_cover.jpg"
+            nama_file_suara = f"{judul.replace(' ', '_')}_suara.mp3"
             
-            st.info("💡 Gabungkan kedua file ini di aplikasi editor video di HP kamu")
+            st.download_button("🖼️ Unduh Gambar Cover", img_buf, 
+                file_name=nama_file_gambar, mime="image/jpeg")
+            st.download_button("🎙️ Unduh Suara MP3", io.BytesIO(audio_data), 
+                file_name=nama_file_suara, mime="audio/mpeg")
+            
+            st.info("💡 Gabungkan gambar + suara di aplikasi editor video di HP kamu")
     
     except Exception as e:
         st.error(f"⚠️ Error: {str(e)}")
         st.info("Coba tekan tombol lagi ya")
 
 st.divider()
-st.caption("💡 Tulis cerita → pilih suara → tekan tombol → unduh hasilnya → gabungkan di HP")
+st.caption("💡 Langkah: Tulis judul → tulis cerita → pilih suara → tekan tombol → unduh hasilnya")
