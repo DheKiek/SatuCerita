@@ -50,15 +50,15 @@ if st.button("🎙️ Buat Hasil", type="primary") and cerita.strip():
             # Garis dekorasi atas
             draw.line([(150, 400), (lebar-150, 400)], fill='#4ecdc4', width=6)
             
-       <!--     # 📝 Tulis JUDUL dengan huruf besar
+         # 📝 Tulis JUDUL dengan huruf besar
             try:
-                # Coba pakai font sistem
-                font_judul = ImageFont.truetype("DejaVuSans-Bold.ttf", 130)
-                font_sub = ImageFont.truetype("DejaVuSans.ttf", 55)
-            except:
-                # Kalau tidak ada font, pakai font default
-                font_judul = ImageFont.load_default()
-                font_sub = ImageFont.load_default()-->
+        #        # Coba pakai font sistem
+         #       font_judul = #ImageFont.truetype("DejaVuSans-Bold.ttf", 130)
+#                font_sub = #ImageFont.truetype("DejaVuSans.ttf", 55)
+ #           except:
+                # Kalau tidak ada font, pakai #font default
+  #              font_judul = #ImageFont.load_default()
+   #             font_sub = #ImageFont.load_default()-->
 
 # ✅ Pakai cara yang lebih jelas dan tebal
 # Karena font bawaan terbatas ukurannya, kita perjelas tampilannya
