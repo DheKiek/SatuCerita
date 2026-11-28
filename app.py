@@ -53,9 +53,7 @@ if st.button("🎙️ Buat Hasil", type="primary") and cerita.strip():
             
             draw = ImageDraw.Draw(gambar)
             
-            # Garis dekorasi
-            draw.line([(150, 500), (lebar-150, 500)], fill='white', width=6)
-            draw.line([(150, 760), (lebar-150, 760)], fill='white', width=6)
+         
             
             img_buf = io.BytesIO()
             gambar.save(img_buf, format='JPEG')
