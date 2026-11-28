@@ -8,14 +8,19 @@ st.set_page_config(page_title="📖 Satu Cerita", page_icon="🎬")
 st.title("📖 Satu Cerita")
 st.divider()
 
-# ✍️ Kolom Judul
+# ✍️ Judul Cerita
 st.subheader("📝 Judul Cerita")
-judul = st.text_input("Masukkan judul cerita", value="Cerita Saya")
+judul = st.text_input("Masukkan judul cerita", value="Kejayaan Majapahit")
 
-# 📜 Kolom Naskah
+# 🖼️ Unggah Gambar
+st.subheader("🖼️ Gambar Latar")
+st.info("💡 Cari gambar gratis di: pexels.com → unduh → unggah di sini")
+gambar_upload = st.file_uploader("Unggah gambar latar", type=["jpg", "jpeg", "png"])
+
+# 📜 Naskah
 st.subheader("📜 Isi Cerita")
 cerita = st.text_area("Tulis naskah ceritamu di sini:", height=180,
-    value="contoh : Di sebuah desa kecil, hiduplah seorang pemuda bernama Bima...")
+    value="Di sebuah desa kecil, hiduplah seorang pemuda bernama Bima...")
 
 # 🎙️ Pilihan Suara
 st.subheader("🎙️ Pilih Suara")
@@ -23,10 +28,7 @@ pilihan_suara = st.selectbox("Pilih jenis suara",
     ["🧑 Ardi — Suara Pria", 
      "👩 Gadis — Suara Wanita"])
 
-if "Ardi" in pilihan_suara:
-    voice = "id-ID-ArdiNeural"
-else:
-    voice = "id-ID-GadisNeural"
+voice = "id-ID-ArdiNeural" if "Ardi" in pilihan_suara else "id-ID-GadisNeural"
 
 async def buat_suara(teks, suara_tts):
     communicate = edge_tts.Communicate(teks, suara_tts)
@@ -42,56 +44,32 @@ if st.button("🎙️ Buat Hasil", type="primary") and cerita.strip():
             
             st.info(f"🎙️ Menggunakan: **{pilihan_suara}**")
             
-            # 🖼️ Buat gambar dengan JUDUL BESAR
+            # 🖼️ Siapkan gambar
             lebar, tinggi = 1080, 1920
-            gambar = Image.new('RGB', (lebar, tinggi), color='#16213e')
+            if gambar_upload:
+                gambar = Image.open(gambar_upload).resize((lebar, tinggi))
+            else:
+                gambar = Image.new('RGB', (lebar, tinggi), color='#16213e')
+            
             draw = ImageDraw.Draw(gambar)
             
-            # Garis dekorasi atas
-            draw.line([(150, 400), (lebar-150, 400)], fill='#4ecdc4', width=6)
+            # Garis dekorasi
+            draw.line([(150, 500), (lebar-150, 500)], fill='white', width=6)
             
-         # 📝 Tulis JUDUL dengan huruf besar
-        #    try:
-        #        # Coba pakai font sistem
-         #       font_judul = #ImageFont.truetype("DejaVuSans-Bold.ttf", 130)
-#                font_sub = #ImageFont.truetype("DejaVuSans.ttf", 55)
- #           except:
-                # Kalau tidak ada font, pakai #font default
-  #              font_judul = #ImageFont.load_default()
-   #             font_sub = #ImageFont.load_default()-->
-
-# ✅ Pakai cara yang lebih jelas dan tebal
-# Karena font bawaan terbatas ukurannya, kita perjelas tampilannya
-#font_judul = ImageFont.load_default()
-#ukuran_teks = judul
-
-# Gaya tulisan: warna putih tebal dengan bayangan hitam agar terlihat jelas
-bbox = draw.textbbox((0, 0), ukuran_teks, font=font_judul)
-teks_lebar = bbox[2] - bbox[0]
-x_posisi = (lebar - teks_lebar) // 2
-
-# Tulis bayangan dulu (agar teks terlihat tebal)
-draw.text((x_posisi - 3, 597), ukuran_teks, fill="black", font=font_judul)
-draw.text((x_posisi + 3, 603), ukuran_teks, fill="black", font=font_judul)
-draw.text((x_posisi, 600), ukuran_teks, fill="white", font=font_judul)
-
+            # 📝 Tulis JUDUL — pakai cara paling aman & jelas
+            font = ImageFont.load_default()
             
-            # Hitung posisi agar judul di tengah
-            bbox = draw.textbbox((0, 0), judul, font=font_judul)
+            # Tulis judul beberapa kali supaya terlihat lebih tebal dan jelas
+            bbox = draw.textbbox((0, 0), judul, font=font)
             teks_lebar = bbox[2] - bbox[0]
             x_posisi = (lebar - teks_lebar) // 2
             
-            # Tulis judul
-            draw.text((x_posisi, 600), judul, fill="white", font=font_judul)
+            # Bayangan hitam agar tulisan terlihat jelas di atas gambar apa pun
+            draw.text((x_posisi - 2, 598), judul, fill="black", font=font)
+            draw.text((x_posisi + 2, 602), judul, fill="black", font=font)
+            draw.text((x_posisi, 600), judul, fill="white", font=font)
             
-            # Garis dekorasi bawah
-            draw.line([(150, 780), (lebar-150, 780)], fill='#4ecdc4', width=6)
-            
-            # Tulis "Satu Cerita" di bawah
-            bbox_sub = draw.textbbox((0, 0), "Satu Cerita", font=font_sub)
-            lebar_sub = bbox_sub[2] - bbox_sub[0]
-            x_sub = (lebar - lebar_sub) // 2
-            draw.text((x_sub, 850), "Satu Cerita", fill="#cccccc", font=font_sub)
+            draw.line([(150, 760), (lebar-150, 760)], fill='white', width=6)
             
             img_buf = io.BytesIO()
             gambar.save(img_buf, format='JPEG')
@@ -101,23 +79,17 @@ draw.text((x_posisi, 600), ukuran_teks, fill="white", font=font_judul)
             
             # Buat suara
             audio_data = asyncio.run(buat_suara(cerita, voice))
-            
             st.audio(audio_data, format="audio/mp3")
             st.success("✅ Selesai!")
             
-            nama_file_gambar = f"{judul.replace(' ', '_')}_cover.jpg"
-            nama_file_suara = f"{judul.replace(' ', '_')}_suara.mp3"
-            
+            nama_file = judul.replace(" ", "_")
             st.download_button("🖼️ Unduh Gambar Cover", img_buf, 
-                file_name=nama_file_gambar, mime="image/jpeg")
+                file_name=f"{nama_file}_cover.jpg", mime="image/jpeg")
             st.download_button("🎙️ Unduh Suara MP3", io.BytesIO(audio_data), 
-                file_name=nama_file_suara, mime="audio/mpeg")
-            
-            st.info("💡 Gabungkan gambar + suara di aplikasi editor video di HP kamu")
+                file_name=f"{nama_file}_suara.mp3", mime="audio/mpeg")
     
     except Exception as e:
         st.error(f"⚠️ Error: {str(e)}")
-        st.info("Coba tekan tombol lagi ya")
 
 st.divider()
-st.caption("💡 Langkah: Tulis judul → tulis cerita → pilih suara → tekan tombol → unduh hasilnya")
+st.caption("💡 Alur: Tulis judul → cari gambar → unggah → tulis cerita → unduh hasil")
