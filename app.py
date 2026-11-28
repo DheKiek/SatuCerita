@@ -69,13 +69,12 @@ if st.button("🎙️ Buat Hasil", type="primary") and cerita.strip():
             
             draw.line([(150, 760), (lebar-150, 760)], fill='white', width=6)
             
-            img_buf = io.BytesIO()
+                        img_buf = io.BytesIO()
             gambar.save(img_buf, format='JPEG')
             img_buf.seek(0)
             
             st.subheader(f"📖 {judul}")
-st.image(img_buf, use_container_width=True)
-
+            st.image(img_buf, use_container_width=True)
             
             # Buat suara
             audio_data = asyncio.run(buat_suara(cerita, voice))
@@ -87,6 +86,7 @@ st.image(img_buf, use_container_width=True)
                 file_name=f"{nama_file}_cover.jpg", mime="image/jpeg")
             st.download_button("🎙️ Unduh Suara MP3", io.BytesIO(audio_data), 
                 file_name=f"{nama_file}_suara.mp3", mime="audio/mpeg")
+
     
     except Exception as e:
         st.error(f"⚠️ Error: {str(e)}")
