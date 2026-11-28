@@ -62,7 +62,7 @@ if st.button("🎙️ Buat Hasil", type="primary") and cerita.strip():
 
 # ✅ Pakai cara yang lebih jelas dan tebal
 # Karena font bawaan terbatas ukurannya, kita perjelas tampilannya
-font_judul = ImageFont.load_default()
+#font_judul = ImageFont.load_default()
 ukuran_teks = judul
 
 # Gaya tulisan: warna putih tebal dengan bayangan hitam agar terlihat jelas
