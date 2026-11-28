@@ -51,7 +51,7 @@ if st.button("🎙️ Buat Hasil", type="primary") and cerita.strip():
             draw.line([(150, 400), (lebar-150, 400)], fill='#4ecdc4', width=6)
             
          # 📝 Tulis JUDUL dengan huruf besar
-            try:
+        #    try:
         #        # Coba pakai font sistem
          #       font_judul = #ImageFont.truetype("DejaVuSans-Bold.ttf", 130)
 #                font_sub = #ImageFont.truetype("DejaVuSans.ttf", 55)
