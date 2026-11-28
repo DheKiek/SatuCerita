@@ -2,5 +2,3 @@ streamlit
 edge-tts
 nest-asyncio
 Pillow
-moviepy==1.0.3
-decorator==4.4.2
