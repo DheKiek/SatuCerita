@@ -69,26 +69,3 @@ if st.button("🎙️ Buat Hasil", type="primary") and cerita.strip():
 
 st.divider()
 st.caption("💡 Tulis cerita → pilih suara → tekan tombol → unduh hasilnya → gabungkan di HP")
-
-            
-            st.image(img_buf, caption="Latar Cerita")
-            
-            # Buat suara
-            audio_data = asyncio.run(buat_suara(cerita))
-            
-            st.audio(audio_data, format="audio/mp3")
-            st.success("✅ Selesai!")
-            
-            st.download_button("🖼️ Unduh Gambar Latar", img_buf, 
-                file_name="latar_cerita.jpg", mime="image/jpeg")
-            st.download_button("🎙️ Unduh Suara MP3", io.BytesIO(audio_data), 
-                file_name="suara_cerita.mp3", mime="audio/mpeg")
-            
-            st.info("💡 Gabungkan kedua file ini di aplikasi editor video di HP kamu")
-    
-    except Exception as e:
-        st.error(f"⚠️ Error: {str(e)}")
-        st.info("Coba tekan tombol lagi ya")
-
-st.divider()
-st.caption("💡 Tulis cerita → tekan tombol → unduh hasilnya → gabungkan di HP")
