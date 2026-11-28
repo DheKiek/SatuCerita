@@ -50,7 +50,7 @@ if st.button("🎙️ Buat Hasil", type="primary") and cerita.strip():
             # Garis dekorasi atas
             draw.line([(150, 400), (lebar-150, 400)], fill='#4ecdc4', width=6)
             
-            # 📝 Tulis JUDUL dengan huruf besar
+       <!--     # 📝 Tulis JUDUL dengan huruf besar
             try:
                 # Coba pakai font sistem
                 font_judul = ImageFont.truetype("DejaVuSans-Bold.ttf", 130)
@@ -58,7 +58,23 @@ if st.button("🎙️ Buat Hasil", type="primary") and cerita.strip():
             except:
                 # Kalau tidak ada font, pakai font default
                 font_judul = ImageFont.load_default()
-                font_sub = ImageFont.load_default()
+                font_sub = ImageFont.load_default()-->
+
+# ✅ Pakai cara yang lebih jelas dan tebal
+# Karena font bawaan terbatas ukurannya, kita perjelas tampilannya
+font_judul = ImageFont.load_default()
+ukuran_teks = judul
+
+# Gaya tulisan: warna putih tebal dengan bayangan hitam agar terlihat jelas
+bbox = draw.textbbox((0, 0), ukuran_teks, font=font_judul)
+teks_lebar = bbox[2] - bbox[0]
+x_posisi = (lebar - teks_lebar) // 2
+
+# Tulis bayangan dulu (agar teks terlihat tebal)
+draw.text((x_posisi - 3, 597), ukuran_teks, fill="black", font=font_judul)
+draw.text((x_posisi + 3, 603), ukuran_teks, fill="black", font=font_judul)
+draw.text((x_posisi, 600), ukuran_teks, fill="white", font=font_judul)
+
             
             # Hitung posisi agar judul di tengah
             bbox = draw.textbbox((0, 0), judul, font=font_judul)
