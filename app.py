@@ -15,7 +15,7 @@ judul = st.text_input("Masukkan judul cerita", value="Cerita Saya")
 # 📜 Kolom Naskah
 st.subheader("📜 Isi Cerita")
 cerita = st.text_area("Tulis naskah ceritamu di sini:", height=180,
-    value="Di sebuah desa kecil, hiduplah seorang pemuda bernama Bima...")
+    value="contoh : Di sebuah desa kecil, hiduplah seorang pemuda bernama Bima...")
 
 # 🎙️ Pilihan Suara
 st.subheader("🎙️ Pilih Suara")
