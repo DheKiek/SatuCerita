@@ -53,8 +53,8 @@ if st.button("🎙️ Buat Hasil", type="primary") and cerita.strip():
             # 📝 Tulis JUDUL dengan huruf besar
             try:
                 # Coba pakai font sistem
-                font_judul = ImageFont.truetype("DejaVuSans-Bold.ttf", 90)
-                font_sub = ImageFont.truetype("DejaVuSans.ttf", 40)
+                font_judul = ImageFont.truetype("DejaVuSans-Bold.ttf", 130)
+                font_sub = ImageFont.truetype("DejaVuSans.ttf", 55)
             except:
                 # Kalau tidak ada font, pakai font default
                 font_judul = ImageFont.load_default()
