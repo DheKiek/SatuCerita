@@ -65,9 +65,7 @@ if st.button("🎙️ Buat Hasil", type="primary") and cerita.strip():
             x_posisi = (lebar - teks_lebar) // 2
             
             # Bayangan hitam agar tulisan terlihat jelas di atas gambar apa pun
-            draw.text((x_posisi - 2, 598), judul, fill="black", font=font)
-            draw.text((x_posisi + 2, 602), judul, fill="black", font=font)
-            draw.text((x_posisi, 600), judul, fill="white", font=font)
+            
             
             draw.line([(150, 760), (lebar-150, 760)], fill='white', width=6)
             
@@ -75,7 +73,9 @@ if st.button("🎙️ Buat Hasil", type="primary") and cerita.strip():
             gambar.save(img_buf, format='JPEG')
             img_buf.seek(0)
             
-            st.image(img_buf, caption=f"📖 {judul}", use_container_width=True)
+            st.subheader(f"📖 {judul}")
+st.image(img_buf, use_container_width=True)
+
             
             # Buat suara
             audio_data = asyncio.run(buat_suara(cerita, voice))
