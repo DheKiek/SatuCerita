@@ -1,38 +1,82 @@
 import streamlit as st
+from PIL import Image, ImageDraw
 import edge_tts
 import asyncio
 import io
-import re
 
 st.set_page_config(page_title="📖 Satu Cerita", page_icon="🎬")
 st.title("📖 Satu Cerita")
 st.divider()
 
-# ✅ Karya oleh
-st.subheader("✍️ Karya")
-nama_pembuat = st.text_input("Nama pembuat cerita")
+cerita = st.text_area("Tulis Ceritamu:", height=200,
+    value="""Di sebuah desa kecil, hiduplah seorang pemuda bernama Bima.
+Ia tinggal bersama ibunya yang sederhana di sebuah rumah kayu di pinggir hutan.
+Setiap hari, Bima pergi ke hutan untuk mengumpulkan kayu bakar, lalu menjualnya di pasar desa.
+Meski hidup sederhana, Bima selalu bersyukur dan dikenal sebagai pemuda yang rajin serta berhati lembut.
 
-# 📜 Naskah dengan penanda karakter
-st.subheader("📜 Naskah Cerita")
-st.info("💡 Format: Tulis nama karakter di baris baru tanpa kurung siku, lalu teks ceritanya di bawahnya")
-st.code("""BIMA
-Ibu, lihat apa yang kutemukan di hutan tadi pagi.
+Suatu hari, saat sedang berjalan pulang dari hutan, ia mendengar suara rintihan halus dari balik semak-semak.
+Didekatinya sumber suara itu, dan ternyata ada seekor burung kecil yang sayapnya terluka.
+Bima dengan lembut mengangkat burung itu dan membawanya pulang untuk diobati.""")
 
-IBU
-Apa itu, Nak? Sepertinya ada yang terluka...""", language=None)
+st.subheader("🖼️ Tambahkan Gambar")
+gambar_upload = st.file_uploader("Unggah gambar", type=["jpg", "jpeg", "png"])
 
-cerita_penuh = st.text_area("Tulis naskah lengkap di sini:", height=250,
-    value="""BIMA
-Ibu, lihat apa yang kutemukan di hutan tadi pagi.
+st.subheader("📸 Kredit Foto")
+fotografer = st.text_input("Nama fotografer")
 
-IBU
-Apa itu, Nak? Sepertinya ada yang terluka...
+async def buat_suara(teks):
+    voice = "id-ID-ArdiNeural"
+    communicate = edge_tts.Communicate(teks, voice)
+    audio_data = b""
+    async for chunk in communicate.stream():
+        if chunk["type"] == "audio":
+            audio_data += chunk["data"]
+    return audio_data
 
-BIMA
-Iya, Bu. Ini seekor burung kecil, sayapnya terjepit ranting dan berdarah. Aku tidak tega meninggalkannya sendirian di hutan.
+if st.button("🎙️ Buat Hasil", type="primary") and cerita.strip():
+    try:
+        with st.spinner("Sedang memproses..."):
+            
+            # Tampilkan gambar
+            if gambar_upload is not None:
+                gambar = Image.open(gambar_upload)
+            else:
+                lebar, tinggi = 1080, 1920
+                gambar = Image.new('RGB', (lebar, tinggi), color='#16213e')
+                draw = ImageDraw.Draw(gambar)
+                draw.text((250, 900), "Satu Cerita", fill="white")
+            
+            img_buf = io.BytesIO()
+            gambar.save(img_buf, format='JPEG')
+            img_buf.seek(0)
+            st.image(img_buf, caption="🖼️ Gambar Cerita", use_container_width=True)
+            
+            # 📸 Kredit fotografer
+            st.markdown("---")
+            if fotografer:
+                st.info(f"📷 Foto oleh: **{fotografer}**")
+            
+            # 📜 Tampilkan naskah
+            st.markdown("---")
+            st.subheader("📜 Naskah Cerita")
+            st.write(cerita)
+            
+            # Buat suara
+            audio_data = asyncio.run(buat_suara(cerita))
+            st.audio(audio_data, format="audio/mp3")
+            st.success("🎉 Selesai!")
+            
+            st.download_button("🖼️ Unduh Gambar", img_buf, 
+                file_name="gambar_cerita.jpg", mime="image/jpeg")
+            st.download_button("🎙️ Unduh Suara", io.BytesIO(audio_data), 
+                file_name="suara_cerita.mp3", mime="audio/mpeg")
+    
+    except Exception as e:
+        st.error(f"⚠️ Error: {str(e)}")
 
-IBU
-Kamu anak yang baik, Bima. Mari kita obati lukanya perlahan.
+st.divider()
+st.caption("💡 Cerita: Bima dan Burung Kecil")
+
 
 BIMA
 Nanti kalau sudah sembuh, bolehkah ia tinggal bersama kita?
