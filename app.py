@@ -1,5 +1,5 @@
 import streamlit as st
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 import edge_tts
 import asyncio
 import io
@@ -55,21 +55,9 @@ if st.button("🎙️ Buat Hasil", type="primary") and cerita.strip():
             
             # Garis dekorasi
             draw.line([(150, 500), (lebar-150, 500)], fill='white', width=6)
-            
-            # 📝 Tulis JUDUL — pakai cara paling aman & jelas
-            font = ImageFont.load_default()
-            
-            # Tulis judul beberapa kali supaya terlihat lebih tebal dan jelas
-            bbox = draw.textbbox((0, 0), judul, font=font)
-            teks_lebar = bbox[2] - bbox[0]
-            x_posisi = (lebar - teks_lebar) // 2
-            
-            # Bayangan hitam agar tulisan terlihat jelas di atas gambar apa pun
-            
-            
             draw.line([(150, 760), (lebar-150, 760)], fill='white', width=6)
             
-                        img_buf = io.BytesIO()
+            img_buf = io.BytesIO()
             gambar.save(img_buf, format='JPEG')
             img_buf.seek(0)
             
@@ -86,7 +74,6 @@ if st.button("🎙️ Buat Hasil", type="primary") and cerita.strip():
                 file_name=f"{nama_file}_cover.jpg", mime="image/jpeg")
             st.download_button("🎙️ Unduh Suara MP3", io.BytesIO(audio_data), 
                 file_name=f"{nama_file}_suara.mp3", mime="audio/mpeg")
-
     
     except Exception as e:
         st.error(f"⚠️ Error: {str(e)}")
